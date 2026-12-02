@@ -768,6 +768,305 @@ body {
 }
 
 /* ==========================================================================
+   Tech Stack Visualization (DataViz Method)
+   ========================================================================== */
+.viz-section {
+  width: 100%;
+  max-width: 1000px;
+  padding: var(--space-12) var(--space-6);
+  border-top: 1px solid var(--card-border);
+}
+
+.viz-header {
+  text-align: center;
+  margin-bottom: var(--space-10);
+}
+
+.viz-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Chart root with design tokens */
+.viz-root {
+  --surface-1: #111827;
+  --text-primary: #f1f5f9;
+  --text-secondary: #64748b;
+  --gridline: rgba(148, 163, 184, 0.1);
+  --baseline: rgba(148, 163, 184, 0.2);
+  --gap: #111827;
+
+  /* Categorical palette (validated order) */
+  --series-1: #338ced;  /* blue */
+  --series-2: #e76624;  /* orange */
+  --series-3: #00a888;  /* aqua */
+  --series-4: #d28e05;  /* yellow */
+  --series-5: #e24d8b;  /* magenta */
+  --series-6: #0aac23;  /* green */
+  --series-7: #9887ef;  /* violet */
+  --series-8: #eb6263;  /* red */
+
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  width: 100%;
+}
+
+@media (prefers-color-scheme: light) {
+  .viz-root {
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --gridline: #e7e7e7;
+    --baseline: #c2c2c2;
+    --gap: #ffffff;
+
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --series-4: #f2a600;
+    --series-5: #ee7fac;
+    --series-6: #008a17;
+    --series-7: #6a4ce2;
+    --series-8: #ec4647;
+  }
+}
+
+/* Bar chart */
+.viz-chart {
+  width: 100%;
+  height: 400px;
+  position: relative;
+}
+
+.viz-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Axes */
+.viz-axis path,
+.viz-axis line {
+  stroke: var(--baseline);
+  stroke-width: 1;
+  fill: none;
+}
+
+.viz-axis .domain {
+  stroke: var(--baseline);
+}
+
+.viz-axis .tick line {
+  stroke: var(--gridline);
+}
+
+.viz-axis .tick text {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Gridlines */
+.viz-gridline {
+  stroke: var(--gridline);
+  stroke-width: 1;
+}
+
+/* Bars */
+.viz-bar {
+  cursor: pointer;
+  transition: opacity 120ms var(--ease-out);
+}
+
+.viz-bar:hover {
+  opacity: 0.85;
+}
+
+.viz-bar:focus {
+  outline: none;
+}
+
+.viz-bar:focus-visible {
+  filter: drop-shadow(0 0 0 2px var(--series-color));
+}
+
+/* Bar value labels */
+.viz-bar-label {
+  fill: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* Category labels (Y-axis) */
+.viz-category-label {
+  fill: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font-body);
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+/* Tooltip */
+.viz-tooltip {
+  position: fixed;
+  background: var(--bg-elevated);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  pointer-events: none;
+  z-index: var(--z-toast);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translate(-50%, -100%) translateY(-8px);
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+  white-space: nowrap;
+}
+
+.viz-tooltip.visible {
+  opacity: 1;
+  transform: translate(-50%, -100%) translateY(0);
+}
+
+.viz-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+}
+
+.viz-tooltip-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.viz-tooltip-label {
+  color: var(--text-secondary);
+}
+
+.viz-tooltip-value {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Legend */
+.viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-6);
+  padding: var(--space-3);
+}
+
+.viz-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.viz-legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* Table view (accessibility) */
+.viz-table-wrapper {
+  margin-top: var(--space-8);
+  overflow-x: auto;
+}
+
+.viz-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+}
+
+.viz-table th,
+.viz-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.viz-table th {
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+}
+
+.viz-table td {
+  color: var(--text-primary);
+}
+
+.viz-table-trend {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.viz-table-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: var(--space-2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .viz-chart {
+    height: 500px;
+  }
+
+  .viz-category-label {
+    font-size: 12px;
+  }
+
+  .viz-legend {
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .viz-chart {
+    height: 550px;
+  }
+
+  .viz-tooltip {
+    font-size: var(--text-xs);
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .viz-bar,
+  .viz-tooltip {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
    Print
    ========================================================================== */
 @media print {
@@ -780,6 +1079,24 @@ body {
     break-inside: avoid;
     box-shadow: none;
     border: 1px solid #ccc;
+  }
+
+  .viz-root {
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --gridline: #e7e7e7;
+    --baseline: #c2c2c2;
+    --gap: #ffffff;
+
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --series-4: #f2a600;
+    --series-5: #ee7fac;
+    --series-6: #008a17;
+    --series-7: #6a4ce2;
+    --series-8: #ec4647;
   }
 
   body {
